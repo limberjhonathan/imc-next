@@ -7,6 +7,11 @@ Atividade **Modelos de distribuição** · Intelligent Web Development (MBA ES_3
 Calculadora de IMC feita **inteiramente em Next.js**: interface, validação, regra de negócio e API ficam no mesmo
 projeto. Nenhuma API externa é usada.
 
+## Integrantes
+
+- Limber Jhonathan Mamani Zarate
+- Vinicius Franco dos Santos Moreira
+
 ## Abordagem escolhida: Server Side Rendering (SSR)
 
 Modelos apresentados na Aula 01:
