@@ -15,13 +15,14 @@ export default function ModelosDistribuicao() {
       />
 
       <Box component="ul" sx={S.grid}>
-        {MODELOS.map(({ sigla, nome, ondeRenderiza, exemplos, icon: Icon, escolhido }) => (
+        {MODELOS.map(({ sigla, nome, ondeRenderiza, exemplos, icon: Icon, escolhido, tambemAplicado }) => (
           <Box component="li" key={sigla} sx={escolhido ? S.modeloEscolhido : S.modelo}>
             <Box sx={S.topo}>
               <Box sx={escolhido ? S.iconeEscolhido : S.icone}>
                 <Icon size={escolhido ? 26 : 22} aria-hidden />
               </Box>
               {escolhido && <Box sx={S.badge}>Abordagem escolhida</Box>}
+              {tambemAplicado && <Box sx={S.badgeSecundario}>Também aplicado</Box>}
             </Box>
 
             <Typography component="h3" sx={escolhido ? S.siglaEscolhido : S.sigla}>
@@ -37,6 +38,12 @@ export default function ModelosDistribuicao() {
               <strong>Exemplos</strong>
               {exemplos}
             </Typography>
+
+            {tambemAplicado && (
+              <Typography sx={S.complemento}>
+                O app pode ser instalado pelo botão “Instalar app” e abre a última página salva sem internet.
+              </Typography>
+            )}
 
             {escolhido && (
               <Typography sx={S.porque}>

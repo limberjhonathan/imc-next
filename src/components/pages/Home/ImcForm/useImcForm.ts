@@ -11,6 +11,11 @@ export function useImcForm() {
   const calcularImc = useCalcularImc();
 
   const handleSubmit = async (values: ImcFormValues, { setFieldError }: FormikHelpers<ImcFormValues>) => {
+    if (!navigator.onLine) {
+      toast.warning("Você está offline. O cálculo é feito no servidor: conecte-se à internet para calcular.");
+      return;
+    }
+
     try {
       await calcularImc.mutateAsync({
         peso: parseDecimal(values.peso),

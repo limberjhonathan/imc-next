@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { HeartPulse } from "lucide-react";
+import InstallPwaButton from "@/components/shared/InstallPwaButton";
 import * as S from "./style";
 
 const LINKS = [
@@ -31,7 +32,7 @@ export default function Header() {
           ))}
         </Box>
 
-        <Box sx={S.stackChip}>Next.js 16 · SSR</Box>
+        <InstallPwaButton fallback={<Box sx={S.stackChip}>Next.js 16 · SSR + PWA</Box>} />
       </Box>
     </Box>
   );

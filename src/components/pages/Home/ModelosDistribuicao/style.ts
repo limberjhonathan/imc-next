@@ -117,3 +117,22 @@ export const porque: Sx = {
   lineHeight: 1.6,
   color: "rgba(255, 255, 255, 0.8)",
 };
+
+export const badgeSecundario: Sx = {
+  px: 1.25,
+  py: 0.5,
+  borderRadius: "999px",
+  fontSize: "12px",
+  fontWeight: 700,
+  color: COLORS.status.success.dark,
+  backgroundColor: COLORS.status.success.light,
+};
+
+export const complemento: Sx = {
+  mt: 2,
+  pt: 2,
+  borderTop: `1px solid ${COLORS.gray[200]}`,
+  fontSize: "13px",
+  lineHeight: 1.55,
+  color: COLORS.gray[600],
+};

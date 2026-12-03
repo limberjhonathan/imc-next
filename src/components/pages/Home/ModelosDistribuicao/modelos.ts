@@ -9,6 +9,7 @@ export const MODELOS = [
     exemplos: "Next.js, NestJS, Spring Boot",
     icon: Server,
     escolhido: true,
+    tambemAplicado: false,
   },
   {
     sigla: "SSG",
@@ -17,6 +18,7 @@ export const MODELOS = [
     exemplos: "Gatsby, Next.js, Scully",
     icon: FileCode,
     escolhido: false,
+    tambemAplicado: false,
   },
   {
     sigla: "SPA",
@@ -25,6 +27,7 @@ export const MODELOS = [
     exemplos: "React, Angular, Svelte",
     icon: AppWindow,
     escolhido: false,
+    tambemAplicado: false,
   },
   {
     sigla: "PWA",
@@ -33,6 +36,7 @@ export const MODELOS = [
     exemplos: "React com template PWA",
     icon: Smartphone,
     escolhido: false,
+    tambemAplicado: true,
   },
   {
     sigla: "ISO",
@@ -41,5 +45,6 @@ export const MODELOS = [
     exemplos: "Next.js",
     icon: Layers,
     escolhido: false,
+    tambemAplicado: false,
   },
 ] as const;

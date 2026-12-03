@@ -43,12 +43,30 @@ Navegador ──(form)──▶ Server Action (Next.js) ──▶ Zod + ImcCalcu
 curl ──POST /api/imc──▶ Route Handler ──▶ Zod + ImcCalculator  (mesma regra)
 ```
 
+### Complemento: PWA (instalável)
+
+Além do SSR, o projeto aplica recursos de **Progressive Web App**, outro modelo da aula:
+
+- **Manifest** (`src/app/manifest.ts` → `/manifest.webmanifest`): nome, ícones e modo `standalone`.
+- **Service Worker** (`public/sw.js`): arquivos estáticos vêm do cache; páginas usam rede primeiro (para manter o
+  SSR) e, sem internet, abrem a última versão salva. Server Actions e `/api` nunca são cacheadas.
+- **Botão "Instalar app"** no cabeçalho (`components/shared/InstallPwaButton`), usando o evento
+  `beforeinstallprompt` no Chrome, Edge e Android. No iPhone, o botão explica como instalar pelo Safari
+  (Compartilhar → Adicionar à Tela de Início).
+
+Offline, o app abre, mas o cálculo avisa que precisa de conexão, porque ele acontece no servidor. Essa é justamente
+a diferença entre SSR e um PWA puro.
+
+> O service worker só é registrado em produção. Para testar a instalação, use `npm run build && npm start`
+> e abra http://localhost:3001 no Chrome.
+
 ### Vantagens e limitações
 
 - ✅ Página chega pronta: melhor SEO e primeira exibição mais rápida
 - ✅ A regra de negócio fica no servidor e não vai para o navegador
 - ✅ Interface e API no mesmo projeto, sem CORS
-- ⚠️ Cada cálculo depende do servidor (não funciona offline, ao contrário do PWA)
+- ✅ Instalável como app (PWA) e abre offline
+- ⚠️ Cada cálculo depende do servidor: offline o app abre, mas não calcula
 - ⚠️ Mais carga no servidor do que um SPA ou SSG servido por CDN
 
 ### Faixas (enunciado)
@@ -77,16 +95,19 @@ src/
 ├── app/
 │   ├── layout.tsx                 # fontes, MUI cache, providers, toast
 │   ├── page.tsx                   # só monta <HomePage />
+│   ├── manifest.ts                # manifest do PWA
 │   └── api/imc/route.ts           # POST /api/imc (API interna)
 ├── components/
 │   ├── pages/Home/                # Header, Hero, RenderBadge, ImcForm, ImcResultado,
 │   │                              # ImcEscala, ComoFunciona, ModelosDistribuicao, FaixasImc, Footer
 │   ├── form/                      # FormInputField, Buttons/ButtonPrimary
 │   ├── ui/                        # Spinner, SectionTitle
-│   └── shared/CustomToast/
+│   └── shared/                    # CustomToast, InstallPwaButton, ServiceWorkerRegister
 ├── consts/imc/                    # faixas e limites da régua
 ├── context/AppProviders/          # QueryClientProvider
-├── hooks/mutations/imc/           # useCalcularImc
+├── hooks/
+│   ├── mutations/imc/             # useCalcularImc
+│   └── pwa/useInstallPwa.ts       # instalação do app
 ├── lib/queryClient.ts
 ├── services/imc/
 │   ├── index.ts                   # ImcService
@@ -104,6 +125,9 @@ src/
 ```bash
 npm install
 npm run dev        # http://localhost:3001
+
+# para testar o PWA (instalar e offline)
+npm run build && npm start
 ```
 
 Teste na tela: peso `70` e altura `1,75` dão `22,86 · Normal`.
