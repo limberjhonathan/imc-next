@@ -1,36 +1,122 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Calculadora de IMC · Next.js (SSR + Server Actions)
 
-## Getting Started
+Atividade **Modelos de distribuição** · Intelligent Web Development (MBA ES_31)
 
-First, run the development server:
+> Escolha uma das abordagens apresentadas e implemente através de um framework web a sua escolha. Explique a abordagem.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Calculadora de IMC feita **inteiramente em Next.js**: interface, validação, regra de negócio e API ficam no mesmo
+projeto. Nenhuma API externa é usada.
+
+## Abordagem escolhida: Server Side Rendering (SSR)
+
+Modelos apresentados na Aula 01:
+
+| Modelo | Onde a página é montada | Exemplos |
+|---|---|---|
+| **SSR** | **No servidor, a cada requisição** | **Next.js**, NestJS, Spring Boot |
+| SSG | No build, em HTML estático para CDN | Gatsby, Next.js, Scully |
+| SPA | No navegador, buscando dados em APIs | React, Angular, Svelte |
+| PWA | SPA + Service Worker, instalável e offline | React (template PWA) |
+| Isomórfico | Entregue estático, funciona como SPA depois | Next.js |
+
+No SSR, **o conteúdo dinâmico é criado do lado do servidor**. O resultado do IMC depende de uma regra de negócio,
+então faz sentido que ela rode no servidor e que o navegador só exiba o resultado.
+
+### Como o SSR aparece neste projeto
+
+1. **A página sai pronta do servidor.** `src/app/page.tsx` e as seções em `components/pages/Home` são
+   *Server Components*: viram HTML no servidor.
+2. **Renderização a cada requisição.** O selo "Página renderizada no servidor às HH:MM:SS"
+   (`RenderBadge`) usa `connection()` e é gerado de novo a cada acesso. Recarregue a página e o horário muda.
+   No build, a rota `/` aparece como *Partial Prerender*: a casca é estática e o trecho dinâmico vem do servidor.
+3. **O cálculo roda no servidor.** O formulário chama a Server Action `services/imc/actions/calcularImc.ts`,
+   que valida com Zod e aplica `IMC = peso ÷ altura²` (`ImcCalculator`). O resultado mostra o horário e quanto
+   tempo o servidor levou.
+4. **API interna.** A mesma regra responde em `POST /api/imc` (`src/app/api/imc/route.ts`), atendendo também a
+   atividade anterior ("projeto web com uma API que fará os cálculos de IMC no backend").
+
+```
+Navegador ──(form)──▶ Server Action (Next.js) ──▶ Zod + ImcCalculator
+    ▲                                                  │
+    └───────────── resultado { imc, classificacao } ◀──┘
+
+curl ──POST /api/imc──▶ Route Handler ──▶ Zod + ImcCalculator  (mesma regra)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Vantagens e limitações
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- ✅ Página chega pronta: melhor SEO e primeira exibição mais rápida
+- ✅ A regra de negócio fica no servidor e não vai para o navegador
+- ✅ Interface e API no mesmo projeto, sem CORS
+- ⚠️ Cada cálculo depende do servidor (não funciona offline, ao contrário do PWA)
+- ⚠️ Mais carga no servidor do que um SPA ou SSG servido por CDN
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Faixas (enunciado)
 
-## Learn More
+| IMC (kg/m²) | Classificação |
+|---|---|
+| menor que 18,5 | Magreza |
+| 18,5 a 24,9 | Normal |
+| 24,9 a 30 | Sobrepeso |
+| maior que 30 | Obesidade |
 
-To learn more about Next.js, take a look at the following resources:
+## Stack e padrão do projeto
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Segue o padrão de organização do projeto de referência (`sistema-parceiros-al`):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Next.js 16** (App Router) + **React 19** + TypeScript
+- **MUI** com estilos em `style.ts` por componente (`import * as S from "./style"`)
+- **Formik + Yup** no formulário (`values.ts`, `scheme.ts`, `useXxx.ts`)
+- **TanStack Query** para a mutation (`hooks/mutations`)
+- **Services** por domínio: classe em `index.ts`, Server Actions em `actions/`, tipos em `types.ts`
+- **Zod** para validar no servidor
+- Paleta central em `styles/colors.ts`
 
-## Deploy on Vercel
+```
+src/
+├── app/
+│   ├── layout.tsx                 # fontes, MUI cache, providers, toast
+│   ├── page.tsx                   # só monta <HomePage />
+│   └── api/imc/route.ts           # POST /api/imc (API interna)
+├── components/
+│   ├── pages/Home/                # Header, Hero, RenderBadge, ImcForm, ImcResultado,
+│   │                              # ImcEscala, ComoFunciona, ModelosDistribuicao, FaixasImc, Footer
+│   ├── form/                      # FormInputField, Buttons/ButtonPrimary
+│   ├── ui/                        # Spinner, SectionTitle
+│   └── shared/CustomToast/
+├── consts/imc/                    # faixas e limites da régua
+├── context/AppProviders/          # QueryClientProvider
+├── hooks/mutations/imc/           # useCalcularImc
+├── lib/queryClient.ts
+├── services/imc/
+│   ├── index.ts                   # ImcService
+│   ├── types.ts
+│   ├── schema.ts                  # validação Zod (Server Action + API)
+│   └── actions/
+│       ├── calcularImc.ts         # "use server"
+│       └── ImcCalculator.ts       # regra de negócio
+├── styles/                        # colors.ts, types.ts
+└── utils/                         # mediaQuery, parseDecimal, formatNumber, formatHora
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Como rodar
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+npm run dev        # http://localhost:3001
+```
+
+Teste na tela: peso `70` e altura `1,75` dão `22,86 · Normal`.
+
+Teste da API:
+
+```bash
+curl -X POST http://localhost:3001/api/imc \
+  -H "Content-Type: application/json" \
+  -d '{"peso":70,"altura":1.75}'
+# {"peso":70,"altura":1.75,"imc":22.86,"classificacao":"Normal"}
+```
+
+## Deploy
+
+O projeto não precisa de variáveis de ambiente. Pode ir direto para a Vercel (dica da Aula 01).
